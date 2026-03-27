@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 MichiMeow — Flujo Completo de Clasificación</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f7; color: #1a1a2e; }
+  header { background: linear-gradient(135deg, #7C4DFF, #5C6BC0); color: white; padding: 18px 32px; }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .scenario-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; padding: 5px 12px; border-radius: 100px; display: inline-block; margin-bottom: 14px; }
+  .state-first { background: #E3F2FD; color: #1565C0; }
+  .state-known { background: #EDE7F6; color: #4527A0; }
+  .state-title { font-size: 16px; font-weight: 800; color: #1a1a2e; margin-bottom: 4px; }
+  .state-desc { font-size: 13px; color: #666; margin-bottom: 18px; line-height: 1.5; }
+  .phone-frame { background: #1a1a2e; border-radius: 32px; padding: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+  .phone-inner { background: white; border-radius: 20px; overflow: hidden; }
+
+  /* ── ESTADO 1: Sin similitud ── */
+  .no-sim-top { background: linear-gradient(135deg, #37474F, #546E7A); padding: 22px 20px 18px; text-align: center; }
+  .no-sim-emoji { font-size: 52px; display: block; margin-bottom: 8px; filter: grayscale(30%); }
+  .no-sim-title { font-size: 17px; font-weight: 800; color: white; margin-bottom: 4px; }
+  .no-sim-sub { font-size: 12px; color: rgba(255,255,255,0.75); }
+  .no-sim-body { padding: 16px; }
+  .no-sim-box { background: #E3F2FD; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; }
+  .no-sim-box-icon { font-size: 20px; flex-shrink: 0; }
+  .no-sim-box-text { font-size: 12px; color: #1565C0; line-height: 1.5; }
+  .no-sim-section { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { border-radius: 100px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: default; background: #f5f5f5; color: #444; border: 2px solid #e8e8e8; }
+  .chip:hover { background: #EDE7F6; border-color: #7C4DFF; color: #7C4DFF; }
+  .chip-selected { background: #EDE7F6; border-color: #7C4DFF; color: #7C4DFF; }
+  .save-btn { width: 100%; background: #7C4DFF; color: white; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; border: none; cursor: default; margin-top: 14px; }
+  .save-btn-disabled { background: #ddd; color: #aaa; }
+  .hint-arrow { text-align: center; font-size: 12px; color: #7C4DFF; margin-top: 8px; }
+
+  /* ── ESTADO 2: Con similitud (combinado) ── */
+  .cel-bg { background: linear-gradient(160deg, #7C4DFF, #5C6BC0); padding: 24px 20px 18px; text-align: center; position: relative; overflow: hidden; }
+  .confetti-wrap { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+  .confetti-wrap span { position: absolute; font-size: 18px; animation: fall 2.5s infinite; opacity: 0.8; }
+  @keyframes fall { 0%{transform:translateY(-5px) rotate(0deg);opacity:1} 100%{transform:translateY(80px) rotate(60deg);opacity:0} }
+  .cel-emoji-big { font-size: 62px; display: block; margin-bottom: 8px; }
+  .cel-headline { font-size: 20px; font-weight: 900; color: white; text-shadow: 0 2px 6px rgba(0,0,0,0.2); margin-bottom: 4px; }
+  .cel-conf { display: inline-block; background: rgba(255,255,255,0.22); border-radius: 100px; padding: 5px 14px; font-size: 12px; font-weight: 700; color: white; margin-bottom: 16px; }
+  .cel-actions { display: flex; gap: 8px; }
+  .cel-btn-yes { flex: 2; background: white; color: #7C4DFF; border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 800; border: none; cursor: default; }
+  .cel-btn-no { flex: 1; background: rgba(255,255,255,0.18); color: white; border-radius: 12px; padding: 11px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.3); cursor: default; }
+  .sim-section { padding: 14px 16px; }
+  .sim-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 10px; }
+  .sim-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .sim-emoji { width: 20px; text-align: center; font-size: 14px; }
+  .sim-name { width: 68px; font-size: 12px; color: #555; }
+  .sim-bar { flex: 1; height: 9px; background: #eee; border-radius: 100px; overflow: hidden; }
+  .sim-fill { height: 100%; border-radius: 100px; }
+  .sim-pct { width: 34px; font-size: 12px; font-weight: 700; text-align: right; }
+  .other-btn { width: 100%; background: #f5f5f5; color: #555; border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; border: 1px solid #e8e8e8; cursor: default; margin-top: 10px; }
+
+  /* ── LOGIC SUMMARY ── */
+  .logic-box { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-top: 36px; }
+  .logic-title { font-size: 16px; font-weight: 800; color: #7C4DFF; margin-bottom: 16px; }
+  .logic-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+  .logic-step { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items:center; justify-content:center; font-size: 14px; font-weight: 800; color: white; flex-shrink: 0; }
+  .logic-text { font-size: 13px; color: #444; line-height: 1.6; }
+  .code-chip { background: #f0f0f0; border-radius: 6px; padding: 1px 7px; font-family: monospace; font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐱 Flujo de Clasificación — Dos estados</h1>
+  <p>Cómo responde la app según si ya hay grabaciones previas o no</p>
+</header>
+
+<div class="container">
+
+  <h2>Así se verá el aviso después de grabar</h2>
+  <p class="subtitle">El comportamiento cambia según cuántas grabaciones ya tiene el usuario guardadas</p>
+
+  <div class="grid">
+
+    <!-- ESTADO 1: Sin similitud -->
+    <div>
+      <div class="scenario-label state-first">📦 Estado 1 — Sin historial previo</div>
+      <div class="state-title">No hay similitud aún</div>
+      <div class="state-desc">El usuario acaba de empezar. No hay grabaciones clasificadas para comparar. La app lo invita a ser el primero en enseñarle a la IA.</div>
+      <div class="phone-frame">
+        <div class="phone-inner">
+          <div class="no-sim-top">
+            <span class="no-sim-emoji">🎙️</span>
+            <div class="no-sim-title">Grabación lista</div>
+            <div class="no-sim-sub">Aún no aprendemos el lenguaje de tu Michi</div>
+          </div>
+          <div class="no-sim-body">
+            <div class="no-sim-box">
+              <div class="no-sim-box-icon">💡</div>
+              <div class="no-sim-box-text"><strong>¡Enséñanos!</strong> Elige qué crees que este maullido significa. La app aprenderá de ti y la próxima vez ya sabrá reconocerlo sola.</div>
+            </div>
+            <div class="no-sim-section">¿Qué crees que quiere Michi?</div>
+            <div class="chips">
+              <span class="chip chip-selected">🍽️ Hambre</span>
+              <span class="chip">👋 Saludo</span>
+              <span class="chip">📢 Atención</span>
+              <span class="chip">😺 Contento</span>
+              <span class="chip">🎯 Juego</span>
+              <span class="chip">🤕 Dolor</span>
+              <span class="chip">😨 Miedo</span>
+              <span class="chip">😡 Enojo</span>
+              <span class="chip">💤 Sueño</span>
+              <span class="chip">❓ Otro</span>
+            </div>
+            <button class="save-btn">💾 Guardar como "Hambre"</button>
+            <div class="hint-arrow">↑ Selecciona una categoría</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTADO 2: Con similitud (combinado A+B) -->
+    <div>
+      <div class="scenario-label state-known">✨ Estado 2 — Con historial (combinado A+B)</div>
+      <div class="state-title">Diagnóstico automático</div>
+      <div class="state-desc">Ya hay grabaciones previas clasificadas. La app compara y propone la categoría más probable de forma festiva. El usuario puede confirmar o elegir otra.</div>
+      <div class="phone-frame">
+        <div class="phone-inner">
+          <div class="cel-bg">
+            <div class="confetti-wrap">
+              <span style="left:8%;animation-delay:0s">🎊</span>
+              <span style="left:25%;animation-delay:0.5s">⭐</span>
+              <span style="left:50%;animation-delay:0.2s">🎉</span>
+              <span style="left:72%;animation-delay:0.7s">✨</span>
+              <span style="left:88%;animation-delay:0.3s">🎊</span>
+            </div>
+            <span class="cel-emoji-big">🍽️</span>
+            <div class="cel-headline">¡Michi tiene HAMBRE!</div>
+            <div class="cel-conf">92% de confianza · 8 grabaciones similares</div>
+            <div class="cel-actions">
+              <button class="cel-btn-yes">✓ ¡Correcto!</button>
+              <button class="cel-btn-no">No es eso</button>
+            </div>
+          </div>
+          <div class="sim-section">
+            <div class="sim-section-label">Similitud con grabaciones previas</div>
+            <div class="sim-row">
+              <div class="sim-emoji">🍽️</div>
+              <div class="sim-name">Hambre</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:92%;background:#FF8C00;"></div></div>
+              <div class="sim-pct" style="color:#FF8C00;">92%</div>
+            </div>
+            <div class="sim-row">
+              <div class="sim-emoji">📢</div>
+              <div class="sim-name">Atención</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:54%;background:#2196F3;"></div></div>
+              <div class="sim-pct" style="color:#2196F3;">54%</div>
+            </div>
+            <div class="sim-row">
+              <div class="sim-emoji">😾</div>
+              <div class="sim-name">Queja</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:27%;background:#78909C;"></div></div>
+              <div class="sim-pct" style="color:#78909C;">27%</div>
+            </div>
+            <button class="other-btn">✏️ No, elegir otra categoría…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LÓGICA DE DECISIÓN -->
+  <div class="logic-box">
+    <div class="logic-title">🧠 Lógica de decisión para Claude Code</div>
+    <div class="logic-row">
+      <div class="logic-step" style="background:#37474F;">1</div>
+      <div class="logic-text">
+        <strong>Se termina la grabación</strong> → se extraen features del audio (duración, dB promedio, frecuencia dominante)
+      </div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-step" style="background:#1565C0;">2</div>
+      <div class="logic-text">
+        <strong>¿Hay grabaciones clasificadas en historial?</strong> <span class="code-chip">classifiedHistory.isEmpty</span><br>
+        → <strong>SÍ</strong>: comparar features con cada categoría del historial → obtener scores<br>
+        → <strong>NO</strong>: ir a Estado 1 directamente
+      </div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-step" style="background:#5C6BC0;">3</div>
+      <div class="logic-text">
+        <strong>¿Hay una categoría con similitud > 60%?</strong><br>
+        → <strong>SÍ</strong>: mostrar Estado 2 (festivo + barras de similitud)<br>
+        → <strong>NO</strong>: mostrar Estado 1 (sin diagnóstico, pedir elección manual)
+      </div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-step" style="background:#4CAF50;">4</div>
+      <div class="logic-text">
+        Usuario confirma o elige manualmente → <strong>guardar</strong> la grabación + categoría + notas en <span class="code-chip">SharedPreferences</span> → va al <strong>Diario</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

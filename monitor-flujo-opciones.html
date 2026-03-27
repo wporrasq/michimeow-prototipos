@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 MichiMeow — Nuevo Monitor: Brainstorming</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f7; color: #1a1a2e; }
+
+  header { background: linear-gradient(135deg, #7C4DFF, #5C6BC0); color: white; padding: 20px 32px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header span { font-size: 28px; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 28px; }
+
+  /* ── FLUJO GENERAL ── */
+  .flow { display: flex; gap: 0; justify-content: center; align-items: flex-start; margin-bottom: 48px; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; }
+  .flow-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: white; }
+  .flow-label { font-size: 12px; font-weight: 600; text-align: center; color: #444; max-width: 90px; }
+  .flow-arrow { font-size: 24px; color: #aaa; margin-top: 18px; flex: 0 0 auto; padding: 0 4px; }
+
+  /* ── OPCIONES COMPARATIVAS ── */
+  .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 48px; }
+  .option-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 2px solid transparent; cursor: pointer; transition: all 0.2s; position: relative; }
+  .option-card:hover { border-color: #7C4DFF; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,77,255,0.15); }
+  .option-card.selected { border-color: #7C4DFF; }
+  .option-card.selected::after { content: '✓ Seleccionado'; position: absolute; top: 10px; right: 10px; background: #7C4DFF; color: white; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 100px; }
+
+  .option-header { padding: 16px 20px 12px; border-bottom: 1px solid #f0f0f0; }
+  .option-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 10px; border-radius: 100px; margin-bottom: 8px; }
+  .badge-a { background: #E8F5E9; color: #2E7D32; }
+  .badge-b { background: #FFF3E0; color: #E65100; }
+  .badge-rec { background: #EDE7F6; color: #4527A0; }
+  .option-title { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+  .option-body { padding: 16px 20px; }
+
+  /* Phone mockup */
+  .phone { background: #f8f9fb; border: 2px solid #e0e0e0; border-radius: 16px; padding: 10px 8px; margin: 12px 0; }
+  .phone-top { background: #7C4DFF; color: white; border-radius: 10px 10px 0 0; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; }
+  .phone-body { background: white; border-radius: 0 0 10px 10px; padding: 12px; min-height: 180px; }
+
+  /* Btn styles inside phone */
+  .ph-btn { border-radius: 50px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; width: 100%; justify-content: center; margin: 6px 0; border: none; cursor: default; }
+  .ph-btn-purple { background: #7C4DFF; color: white; }
+  .ph-btn-red { background: #EF5350; color: white; }
+  .ph-btn-teal { background: #00BCD4; color: white; }
+  .ph-btn-outline { background: white; color: #7C4DFF; border: 2px solid #7C4DFF; }
+
+  .ph-wave { height: 40px; background: linear-gradient(90deg, #7C4DFF22, #7C4DFF55, #7C4DFF22); border-radius: 8px; margin: 8px 0; display: flex; align-items: center; justify-content: center; }
+  .ph-text { font-size: 11px; color: #888; text-align: center; margin: 4px 0; }
+  .ph-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 100px; margin: 2px; }
+  .ph-tag-orange { background: #FFF3E0; color: #E65100; }
+  .ph-tag-blue { background: #E3F2FD; color: #1565C0; }
+
+  /* Celebration mockup */
+  .celebration { background: linear-gradient(160deg, #7C4DFF, #5C6BC0); border-radius: 16px; padding: 24px 16px; text-align: center; color: white; margin: 10px 0; }
+  .cel-emoji { font-size: 52px; display: block; margin-bottom: 8px; }
+  .cel-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .cel-sub { font-size: 12px; opacity: 0.85; margin-bottom: 14px; }
+  .cel-btn-row { display: flex; gap: 8px; }
+  .cel-btn { flex: 1; border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; border: none; cursor: default; }
+  .cel-btn-accept { background: white; color: #7C4DFF; }
+  .cel-btn-other { background: rgba(255,255,255,0.2); color: white; }
+
+  .option-pros { margin-top: 10px; }
+  .option-pros li { font-size: 12px; color: #555; padding: 3px 0; list-style: none; padding-left: 18px; position: relative; }
+  .option-pros li::before { content: '✓'; position: absolute; left: 0; color: #4CAF50; font-weight: 700; }
+  .option-cons li::before { content: '✗'; color: #F44336; }
+
+  /* ── DB METER COMPARISON ── */
+  .comparison-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 48px; }
+  .comp-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .comp-title { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+  .db-bar-wrap { background: #eee; border-radius: 8px; height: 14px; margin: 8px 0; position: relative; overflow: hidden; }
+  .db-bar-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #43A047, #FF9800, #F44336); }
+  .db-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: red; }
+  .db-labels { display: flex; justify-content: space-between; font-size: 10px; color: #999; }
+
+  /* Similarity bar */
+  .sim-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .sim-label { width: 80px; font-size: 12px; color: #555; }
+  .sim-bar-wrap { flex: 1; background: #eee; border-radius: 100px; height: 10px; overflow: hidden; }
+  .sim-bar-fill { height: 100%; border-radius: 100px; }
+  .sim-pct { width: 38px; font-size: 12px; font-weight: 700; text-align: right; }
+
+  footer { background: white; border-top: 1px solid #e8e8e8; padding: 16px 32px; text-align: center; font-size: 12px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<header>
+  <span>🐱</span>
+  <div>
+    <h1>MichiMeow — Rediseño del Monitor</h1>
+    <p>Brainstorming: Flujo "Grabar Meow" con clasificación automática</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- FLUJO GENERAL -->
+  <h2>Flujo propuesto</h2>
+  <p class="subtitle">Así viviría el usuario la nueva experiencia de grabación y clasificación</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-icon" style="background:#7C4DFF;">🎙️</div>
+      <div class="flow-label">Presiona <strong>"Grabar Michi"</strong></div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:#5C6BC0;">🔴</div>
+      <div class="flow-label">Graba 3-10 segundos de maullido</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:#00BCD4;">🔭</div>
+      <div class="flow-label">Compara con base de datos (similitud)</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:#FF9800;">🎉</div>
+      <div class="flow-label">Aviso celebración: "¡Tu gato tiene <strong>HAMBRE</strong>!"</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:#4CAF50;">💾</div>
+      <div class="flow-label">Usuario confirma o elige otra categoría → Guarda</div>
+    </div>
+  </div>
+
+  <!-- OPCIONES DE DISEÑO PAR MAIN SCREEN -->
+  <h2>Opción A vs B vs C — Diseño de la pantalla de grabación</h2>
+  <p class="subtitle">¿Cómo debería verse la pantalla principal del Monitor rediseñado?</p>
+
+  <div class="options-grid">
+
+    <!-- OPCIÓN A -->
+    <div class="option-card" onclick="this.classList.toggle('selected')">
+      <div class="option-header">
+        <div class="option-badge badge-a">Opción A</div>
+        <div class="option-title">Botón Central Grande + Onda</div>
+      </div>
+      <div class="option-body">
+        <div class="phone">
+          <div class="phone-top">🎙️ Grabar Michi <span>📡</span></div>
+          <div class="phone-body" style="display:flex;flex-direction:column;align-items:center;padding:16px;">
+            <div style="width:90px;height:90px;background:#7C4DFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:white;box-shadow:0 0 0 12px #7C4DFF22;margin:8px 0;">🎙️</div>
+            <div style="font-size:13px;font-weight:700;color:#7C4DFF;margin:8px 0;">Toca para grabar</div>
+            <div class="ph-wave">〰️〰️〰️</div>
+            <div class="ph-text">Historial de grabaciones</div>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <span class="ph-tag ph-tag-orange">🍽️ Hambre ×5</span>
+              <span class="ph-tag ph-tag-blue">👋 Saludo ×3</span>
+            </div>
+          </div>
+        </div>
+        <ul class="option-pros">
+          <li>Pantalla limpia, intuitiva</li>
+          <li>El botón central es la acción principal</li>
+          <li>Fácil de usar con una mano</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- OPCIÓN B -->
+    <div class="option-card" onclick="this.classList.toggle('selected')">
+      <div class="option-header">
+        <div class="option-badge badge-b">Opción B</div>
+        <div class="option-title">Dos modos: Grabar / Monitor continuo</div>
+      </div>
+      <div class="option-body">
+        <div class="phone">
+          <div class="phone-top">📡 Monitor <span>⚙️</span></div>
+          <div class="phone-body" style="padding:10px;">
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <div style="flex:1;background:#7C4DFF;color:white;border-radius:8px;padding:8px;font-size:11px;font-weight:700;text-align:center;">🎙️<br>Grabar<br>ahora</div>
+              <div style="flex:1;background:#eee;color:#888;border-radius:8px;padding:8px;font-size:11px;font-weight:700;text-align:center;">👁️<br>Monitor<br>pasivo</div>
+            </div>
+            <div class="ph-btn ph-btn-purple" style="border-radius:8px;font-size:12px;margin:0;">🔴 GRABAR MEOW</div>
+            <div class="ph-wave" style="margin:8px 0;">〰️ onda de audio</div>
+            <div class="ph-text">últ. grabación: hace 2h · Hambre</div>
+          </div>
+        </div>
+        <ul class="option-pros">
+          <li>Mantiene el monitor automático</li>
+          <li>Grabación manual como modo extra</li>
+          <li>Más flexible para distintos usuarios</li>
+        </ul>
+        <ul class="option-pros option-cons" style="margin-top:6px;">
+          <li>Más complejo de entender</li>
+          <li>Dos flujos que mantener</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- OPCIÓN C — RECOMENDADA -->
+    <div class="option-card selected" onclick="this.classList.toggle('selected')">
+      <div class="option-header">
+        <div class="option-badge badge-rec">⭐ Recomendada (C)</div>
+        <div class="option-title">Grabar primero, estadísticas abajo</div>
+      </div>
+      <div class="option-body">
+        <div class="phone">
+          <div class="phone-top">🐱 Grabar Meow <span>📋</span></div>
+          <div class="phone-body" style="padding:10px;">
+            <div style="width:80px;height:80px;background:linear-gradient(135deg,#7C4DFF,#5C6BC0);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:white;margin:0 auto 8px;box-shadow:0 4px 16px #7C4DFF44;">🎙️</div>
+            <div style="text-align:center;font-size:11px;font-weight:700;color:#7C4DFF;margin-bottom:8px;">GRABAR MICHI</div>
+            <div style="font-size:10px;color:#aaa;text-align:center;margin-bottom:8px;">toca para grabar un maullido</div>
+            <div style="border-top:1px solid #eee;margin-top:6px;padding-top:6px;">
+              <div style="font-size:10px;color:#999;margin-bottom:4px;">Últimas grabaciones:</div>
+              <div style="font-size:10px;color:#555;padding:3px 0;">🍽️ <strong>Hambre</strong> — hace 2h</div>
+              <div style="font-size:10px;color:#555;padding:3px 0;">👋 <strong>Saludo</strong> — ayer</div>
+            </div>
+          </div>
+        </div>
+        <ul class="option-pros">
+          <li>Grabación es el hero de la pantalla</li>
+          <li>Historial visible, no escondido</li>
+          <li>Sin modos: una sola cosa que hacer</li>
+          <li>Fácil para usuarios nuevos</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AVISO DE CELEBRACIÓN -->
+  <h2>El aviso de celebración — ¿Cómo debe verse?</h2>
+  <p class="subtitle">Comparación del popup que aparece cuando la IA detecta la categoría del maullido</p>
+
+  <div class="comparison-row">
+
+    <div class="comp-card">
+      <div class="comp-title">Estilo A — Modal grande tipo celebración</div>
+      <div class="celebration">
+        <span class="cel-emoji">🍽️</span>
+        <div class="cel-title">¡Michi tiene HAMBRE!</div>
+        <div class="cel-sub">Confianza: 92% · similar a 8 grabaciones previas</div>
+        <div class="cel-btn-row">
+          <button class="cel-btn cel-btn-accept">✓ Correcto, guardar</button>
+          <button class="cel-btn cel-btn-other">No, es otra cosa</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:10px;">✅ Festivo, llama la atención. El usuario entiende inmediatamente que "adivinamos" su estado</p>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-title">Estilo B — Comparación de similitudes visible</div>
+      <div style="background:#fff8e1;border-radius:12px;padding:16px;">
+        <div style="font-size:15px;font-weight:800;text-align:center;margin-bottom:12px;">🔭 Análisis del maullido</div>
+        <div style="font-size:12px;color:#888;text-align:center;margin-bottom:12px;">¿Con qué se parece más?</div>
+        <div class="sim-row">
+          <div class="sim-label">🍽️ Hambre</div>
+          <div class="sim-bar-wrap"><div class="sim-bar-fill" style="width:92%;background:#FF8C00;"></div></div>
+          <div class="sim-pct" style="color:#FF8C00;">92%</div>
+        </div>
+        <div class="sim-row">
+          <div class="sim-label">📢 Atención</div>
+          <div class="sim-bar-wrap"><div class="sim-bar-fill" style="width:61%;background:#2196F3;"></div></div>
+          <div class="sim-pct" style="color:#2196F3;">61%</div>
+        </div>
+        <div class="sim-row">
+          <div class="sim-label">😾 Queja</div>
+          <div class="sim-bar-wrap"><div class="sim-bar-fill" style="width:38%;background:#78909C;"></div></div>
+          <div class="sim-pct" style="color:#78909C;">38%</div>
+        </div>
+        <div style="font-size:12px;color:#888;text-align:center;margin-top:10px;">¿Cuál crees que es?</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center;">
+          <span style="background:#FFF3E0;color:#E65100;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:600;cursor:default;">🍽️ Hambre</span>
+          <span style="background:#E3F2FD;color:#1565C0;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:600;cursor:default;">📢 Atención</span>
+          <span style="background:#F3E5F5;color:#6A1B9A;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:600;cursor:default;">❤️ Celo</span>
+          <span style="background:#E8F5E9;color:#2E7D32;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:600;cursor:default;">👋 Saludo</span>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:10px;">✅ Más educativo — el usuario ve cómo funciona la IA y puede entender por qué se eligió esa categoría</p>
+    </div>
+
+  </div>
+
+  <!-- MOTOR DE SIMILITUD -->
+  <h2>Motor de similitud — ¿Cómo compara la app los sonidos?</h2>
+  <p class="subtitle">La lógica interna que compara el maullido nuevo con la base de datos</p>
+
+  <div class="comparison-row">
+    <div class="comp-card">
+      <div class="comp-title">Lo que pasa internamente</div>
+      <div style="font-size:13px;color:#444;line-height:1.8;">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
+          <div style="background:#7C4DFF;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">1</div>
+          <div>Se graba el audio → se extrae un <strong>"fingerprint"</strong> de características (duración, frecuencia dominante, ritmo)</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
+          <div style="background:#5C6BC0;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">2</div>
+          <div>Se compara con las grabaciones clasificadas del usuario (su historial en <code>shared_prefs</code>)</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
+          <div style="background:#00BCD4;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">3</div>
+          <div>Si no hay historial propio → usa un modelo de reglas por features (mock/heurístico)</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="background:#4CAF50;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">4</div>
+          <div>La categoría con mayor similitud se propone al usuario con su % de confianza</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-title">Base de datos de referencia (estado actual)</div>
+      <div style="font-size:12px;color:#555;line-height:1.7;">
+        <div style="background:#EDE7F6;border-radius:8px;padding:10px;margin-bottom:8px;">
+          <strong>📦 SharedPreferences (local)</strong><br>
+          Las grabaciones que el usuario ya clasificó → se usan para personalizar la detección de <em>su propio gato</em>
+        </div>
+        <div style="background:#E8F5E9;border-radius:8px;padding:10px;margin-bottom:8px;">
+          <strong>📚 Reglas base (hardcoded)</strong><br>
+          13 categorías con descripciones de audio típico (duración, tono, ritmo) — funciona sin historia previa
+        </div>
+        <div style="background:#E3F2FD;border-radius:8px;padding:10px;">
+          <strong>🚀 Futuro (Premium)</strong><br>
+          Modelo TFLite local de clasificación de audio de gatos (ESC-50 "cat")
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>MichiMeow Brainstorming — Monitor Rediseño · Click en las opciones para seleccionarlas · 2026</footer>
+
+</body>
+</html>

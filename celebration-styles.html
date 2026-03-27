@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 MichiMeow — Aviso de Celebración</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f7; color: #1a1a2e; }
+
+  header { background: linear-gradient(135deg, #7C4DFF, #5C6BC0); color: white; padding: 18px 32px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 32px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+  .card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border: 3px solid transparent; cursor: pointer; transition: all 0.25s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(124,77,255,0.18); border-color: #7C4DFF44; }
+  .card.selected { border-color: #7C4DFF; }
+  .card.selected .card-top::after { content: '✓ Seleccionado'; background: #7C4DFF; color: white; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; }
+
+  .card-top { padding: 16px 20px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f0; }
+  .card-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .label-a { color: #7C4DFF; }
+  .label-b { color: #00897B; }
+  .card-title { font-size: 15px; font-weight: 700; color: #333; padding: 10px 20px 0; }
+
+  /* Phone frame */
+  .phone-frame { margin: 16px 20px 20px; background: #1a1a2e; border-radius: 28px; padding: 12px; }
+  .phone-inner { background: white; border-radius: 18px; overflow: hidden; min-height: 320px; }
+
+  /* Style A - Full celebration modal */
+  .cel-bg { background: linear-gradient(160deg, #7C4DFF 0%, #5C6BC0 60%, #3F51B5 100%); padding: 32px 20px 24px; text-align: center; position: relative; overflow: hidden; }
+  .confetti { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+  .confetti span { position: absolute; font-size: 20px; animation: fall 2s infinite; }
+  @keyframes fall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(60px) rotate(45deg);opacity:0} }
+  .cel-emoji-big { font-size: 72px; display: block; margin-bottom: 10px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+  .cel-headline { font-size: 22px; font-weight: 900; color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.2); margin-bottom: 4px; }
+  .cel-sub { font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 20px; }
+  .cel-confidence { background: rgba(255,255,255,0.2); border-radius: 100px; padding: 6px 14px; display: inline-block; color: white; font-size: 12px; font-weight: 700; margin-bottom: 20px; }
+  .cel-actions { display: flex; gap: 10px; padding: 0 0 4px; }
+  .cel-btn-yes { flex: 2; background: white; color: #7C4DFF; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; border: none; cursor: default; }
+  .cel-btn-no { flex: 1; background: rgba(255,255,255,0.18); color: white; border-radius: 14px; padding: 12px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.3); cursor: default; }
+
+  /* Style B - Card with similarity bars */
+  .analysis-header { background: linear-gradient(135deg, #00897B, #26A69A); padding: 20px; text-align: center; }
+  .analysis-emoji { font-size: 48px; display: block; margin-bottom: 6px; }
+  .analysis-title { font-size: 17px; font-weight: 800; color: white; }
+  .analysis-conf { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+  .analysis-body { padding: 16px; }
+  .analysis-section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 10px; }
+  .sim-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sim-emoji { width: 22px; text-align: center; font-size: 14px; }
+  .sim-name { width: 70px; font-size: 12px; color: #555; }
+  .sim-bar { flex: 1; height: 10px; background: #eee; border-radius: 100px; overflow: hidden; }
+  .sim-fill { height: 100%; border-radius: 100px; }
+  .sim-pct { width: 34px; font-size: 12px; font-weight: 700; text-align: right; }
+  .chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-bottom: 4px; }
+  .chip { border-radius: 100px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: default; border: 2px solid transparent; }
+  .chip-selected { border-color: #00897B; background: #E0F2F1; color: #00695C; }
+  .chip-normal { background: #f5f5f5; color: #555; }
+  .analysis-action { margin-top: 14px; }
+  .analysis-save-btn { width: 100%; background: #00897B; color: white; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; border: none; cursor: default; }
+
+  .card-note { padding: 12px 20px 16px; font-size: 12px; color: #666; line-height: 1.6; }
+  .card-note strong { color: #333; }
+  .best-for { display: inline-block; background: #f5f5f5; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 600; color: #666; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🐱 El Aviso de Celebración — ¿Cómo debe verse?</h1>
+    <p>Pantalla que aparece justo después de analizar el maullido</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <h2>Elige el estilo del aviso</h2>
+  <p class="subtitle">Asumimos que Michi acaba de maullar y la app detectó que tiene <strong>🍽️ Hambre (92%)</strong>. ¿Cómo le dices eso al usuario?</p>
+
+  <div class="grid">
+
+    <!-- ESTILO A -->
+    <div class="card" onclick="this.classList.toggle('selected')">
+      <div class="card-top">
+        <span class="card-label label-a">Estilo A</span>
+      </div>
+      <div class="card-title">🎉 Modal festivo — celebración total</div>
+      <div class="phone-frame">
+        <div class="phone-inner">
+          <div class="cel-bg">
+            <div class="confetti">
+              <span style="left:10%;top:0;animation-delay:0.2s">🎊</span>
+              <span style="left:30%;top:0;animation-delay:0.6s">⭐</span>
+              <span style="left:55%;top:0;animation-delay:0.1s">🎉</span>
+              <span style="left:80%;top:0;animation-delay:0.4s">✨</span>
+            </div>
+            <span class="cel-emoji-big">🍽️</span>
+            <div class="cel-headline">¡Michi tiene HAMBRE!</div>
+            <div class="cel-sub">¡Ya sabemos lo que quiere tu gato!</div>
+            <div class="cel-confidence">92% de confianza · 8 grabaciones similares</div>
+            <div class="cel-actions">
+              <button class="cel-btn-yes">✓ ¡Correcto, guardar!</button>
+              <button class="cel-btn-no">No es eso</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-note">
+        <strong>Sensación:</strong> "¡Lo logramos! La app entiende a tu gato." Muy emocional, hace que el usuario sienta que la app es inteligente y divertida.
+        <br><span class="best-for">✅ Mejor para: primeras veces, usuarios nuevos, momentos WOW</span>
+      </div>
+    </div>
+
+    <!-- ESTILO B -->
+    <div class="card" onclick="this.classList.toggle('selected')">
+      <div class="card-top">
+        <span class="card-label label-b">Estilo B</span>
+      </div>
+      <div class="card-title">📊 Card con similitudes — más técnico</div>
+      <div class="phone-frame">
+        <div class="phone-inner">
+          <div class="analysis-header">
+            <span class="analysis-emoji">🍽️</span>
+            <div class="analysis-title">Parece que es: Hambre</div>
+            <div class="analysis-conf">¿Tiene sentido? Elige la categoría correcta</div>
+          </div>
+          <div class="analysis-body">
+            <div class="analysis-section-label">Similitud con grabaciones previas</div>
+            <div class="sim-row">
+              <div class="sim-emoji">🍽️</div>
+              <div class="sim-name">Hambre</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:92%;background:#FF8C00;"></div></div>
+              <div class="sim-pct" style="color:#FF8C00;">92%</div>
+            </div>
+            <div class="sim-row">
+              <div class="sim-emoji">📢</div>
+              <div class="sim-name">Atención</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:58%;background:#2196F3;"></div></div>
+              <div class="sim-pct" style="color:#2196F3;">58%</div>
+            </div>
+            <div class="sim-row">
+              <div class="sim-emoji">😾</div>
+              <div class="sim-name">Queja</div>
+              <div class="sim-bar"><div class="sim-fill" style="width:31%;background:#78909C;"></div></div>
+              <div class="sim-pct" style="color:#78909C;">31%</div>
+            </div>
+            <div class="analysis-section-label" style="margin-top:12px;">¿Es otra cosa? Elige tú:</div>
+            <div class="chips-row">
+              <span class="chip chip-selected">🍽️ Hambre</span>
+              <span class="chip chip-normal">👋 Saludo</span>
+              <span class="chip chip-normal">❤️ Celo</span>
+              <span class="chip chip-normal">😺 Contento</span>
+            </div>
+            <div class="analysis-action">
+              <button class="analysis-save-btn">💾 Guardar clasificación</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-note">
+        <strong>Sensación:</strong> "La app explica cómo llegó a esa conclusión." El usuario aprende con el tiempo cómo funciona la IA y tiene más control.
+        <br><span class="best-for">✅ Mejor para: usuarios que ya usan la app, quieren entender la IA</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="background:white;border-radius:16px;padding:20px;margin-top:28px;box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+    <div style="font-size:14px;font-weight:700;color:#7C4DFF;margin-bottom:8px;">💡 También podemos combinar los dos estilos</div>
+    <div style="font-size:13px;color:#555;line-height:1.7;">
+      <strong>Opción C (combinado):</strong> Usa el <strong>Estilo A</strong> (festivo) la primera vez que se detecta cada categoría, y el <strong>Estilo B</strong> (con barras) a partir de la segunda vez. Así el usuario tiene la experiencia WOW al principio, y luego ve los detallles técnicos cuando ya entiende la dinámica.
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
